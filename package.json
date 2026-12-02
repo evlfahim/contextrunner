@@ -1,0 +1,26 @@
+{
+  "name": "context-runner",
+  "version": "1.0.0",
+  "description": "Browser runner where context cues reveal doors",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "playwright": "^1.65.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  },
+  "type": "module",
+  "bin": {
+    "context-runner": "bin/context-runner.js"
+  }
+}

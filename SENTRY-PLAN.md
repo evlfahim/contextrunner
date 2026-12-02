@@ -28,7 +28,7 @@ TypeScript + Node (Vite for dev server, Playwright for headless runs, plain DOM 
 Core logic lives in a framework-free `core/` package (cue parsing, door evaluation, report building) with no DOM or Node dependencies; the browser UI and CLI are thin wrappers. To ship as a plugin, expose `core/` as an npm package and register a `context-runner` plugin that imports `evaluateDoors(context, doors)` and renders results — e.g. as a Vite plugin, a Karma/uvu-style test plugin, or a VS Code extension command.
 
 ## Steps
-- [ ] 1. Scaffold project: npm init, install typescript, vite, playwright, vitest; add tsconfig and a failing smoke test
+- [x] 1. Scaffold project: npm init, install typescript, vite, playwright, vitest; add tsconfig and a failing smoke test
 - [ ] 2. Implement core/cue.ts: parse context.json and CLI/URL overrides into a normalized cue map; unit-test with vitest
 - [ ] 3. Implement core/doors.ts: door model (id, required cues, hint, render) and evaluateDoors() returning locked/open/failed per door; unit-test
 - [ ] 4. Implement core/report.ts: build JSON/JUnit report from door results; unit-test
