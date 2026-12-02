@@ -1,0 +1,1 @@
+- 2026-12-02 12:44 Step 1 done: Scaffolded ContextRunner: npm init with typescript, vite, playwright, vitest, @types/node; added tsconfig.json (strict, ES2022, bundler resolution); created core/, src/, bin/, test/ dirs; added failing smoke test (vitest run fails as expected); package.json renamed to context-runner with type:module, scripts (dev/build/test), and bin entry.

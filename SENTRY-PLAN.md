@@ -29,7 +29,7 @@ Core logic lives in a framework-free `core/` package (cue parsing, door evaluati
 
 ## Steps
 - [x] 1. Scaffold project: npm init, install typescript, vite, playwright, vitest; add tsconfig and a failing smoke test
-- [ ] 2. Implement core/cue.ts: parse context.json and CLI/URL overrides into a normalized cue map; unit-test with vitest
+- [x] 2. Implement core/cue.ts: parse context.json and CLI/URL overrides into a normalized cue map; unit-test with vitest
 - [ ] 3. Implement core/doors.ts: door model (id, required cues, hint, render) and evaluateDoors() returning locked/open/failed per door; unit-test
 - [ ] 4. Implement core/report.ts: build JSON/JUnit report from door results; unit-test
 - [ ] 5. Build the browser runner UI (index.html + src/main.ts): render the door map, show locked doors with missing-cue hints, inject cues on click
