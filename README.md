@@ -1,33 +1,50 @@
 # ContextRunner
 
-ContextRunner is a browser-based test/demo runner where the page under test is a small maze of **doors**. Each door only opens when the runner supplies the right **context cue** (URL params, localStorage flags, headers, or a declared context file) — turning context into the mechanic instead of a hidden setup step.
+**ContextRunner is a browser-based test/demo runner where the page under test is a maze of doors — and each door only opens when the runner supplies the right context cue.** Context becomes the mechanic, not a hidden setup step.
 
-## How it works
+![Desktop screenshot](docs/screenshots/desktop.png)
 
-- `public/doors.json` declares the doors: each has an `id`, `required` cues, a `hint`, and `render` content.
-- `public/context.json` declares the context: a flat map of cue name → value.
-- The runner merges the file with CLI flags (`--cue key=value`) and URL params (`?key=value`), then evaluates each door: `open` (all cues match), `locked` (missing cues), or `failed` (cue mismatch).
-- The browser UI renders the door map with missing-cue hints; clicking a locked door lets you inject a cue inline and re-evaluate.
+![Mobile screenshot](docs/screenshots/mobile.png)
 
-## Requirements
+## Why it's better
 
-- Node.js 20+
-- Playwright Chromium (for `--headless`): `npx playwright install chromium`
+Generic runners treat context as invisible setup. ContextRunner makes it visible, testable, and replayable.
+
+| Runner | Context concept | Verdict |
+| --- | --- | --- |
+| uvu | Flat global environment, no per-test context | Fast but context-blind |
+| testplane/hermione | Heavyweight mocha/wdio stack | No first-class context concept |
+| wasm-server-runner | Serves files only | No revealing state or gating content |
+| browserstack-runner | CLI-only, config-implicit | Context not a visible mechanic |
+| browser-perf-runner | Perf-only | No context-driven reveal |
+| **ContextRunner** | Declared cues gate each door; missing cues shown as hints; injected cues re-render | Context is the mechanic |
+
+## Features
+
+- **Context cue declarations** — each door declares required cues (`?theme=dark`, `localStorage.user=admin`, `X-Env=staging`)
+- **Door reveal engine** — locked doors render with a hint of what's missing; injecting a cue re-renders the door
+- **Context file format** — `context.json` maps cues to values, overridable by CLI flags and URL params
+- **Live browser runner** — serves the page, runs cues in-browser, reports pass/fail per door with a visual map
+- **CLI** — `context-runner` prints a door-by-door report; `--watch` re-runs on file change
+- **Plugin API** — framework-free `core/` package (cue parser, door evaluator, report builder)
+- **Headless mode** — `--headless` runs doors in a scripted browser and emits JSON/JUnit
+- **Deterministic replay** — a run is fully described by its context file, so failures are reproducible
 
 ## Install
 
 ```sh
 npm install
+npx playwright install chromium   # only for --headless
 ```
 
-## Run locally
+Requires Node.js 20+.
+
+## Run
 
 ```sh
 npm run dev        # Vite dev server (browser UI)
-npm run cli        # CLI: print door-by-door report and serve the page
+npm run cli        # CLI: door-by-door report + serve the page
 ```
-
-The CLI prints a per-door report (open/locked/failed with missing cues), serves the page, and exits with code 1 if any door failed.
 
 Useful flags:
 
@@ -40,7 +57,7 @@ node bin/context-runner.js --json             # machine-readable report
 node bin/context-runner.js --junit report.xml # JUnit XML output
 ```
 
-## Run headless (CI)
+## Headless (CI)
 
 ```sh
 npm run headless
@@ -48,7 +65,9 @@ npm run headless
 node bin/context-runner.js --headless
 ```
 
-Headless mode serves the page on an ephemeral port, loads it in Playwright Chromium, injects missing cues through the page UI, verifies the rendered summary matches the core evaluation, and emits JSON/JUnit reports. Exit codes: `0` all doors open, `1` some doors failed/locked, `2` error (bad args, missing files).
+Headless mode serves the page on an ephemeral port, loads it in Playwright Chromium, injects missing cues through the page UI, verifies the rendered summary matches the core evaluation, and emits JSON/JUnit reports.
+
+Exit codes: `0` all doors open · `1` some doors failed/locked · `2` error (bad args, missing files).
 
 ```sh
 node bin/context-runner.js --headless --json --junit report.xml
@@ -107,3 +126,7 @@ console.log(reportToJson(buildReport(results)));
 ```
 
 To ship as an npm plugin: publish `core/` as its own package (e.g. `context-runner-core`), then register a `context-runner` plugin that imports `evaluateDoors(context, doors)` and renders the results — as a Vite plugin, a Karma/uvu-style test plugin, or a VS Code extension command.
+
+## License
+
+ISC
