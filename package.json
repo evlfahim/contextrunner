@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "cli": "node bin/context-runner.js",
+    "headless": "node bin/context-runner.js --headless"
   },
   "keywords": [],
   "author": "",
@@ -22,5 +24,8 @@
   "type": "module",
   "bin": {
     "context-runner": "bin/context-runner.js"
+  },
+  "dependencies": {
+    "tsx": "^4.23.15"
   }
 }
