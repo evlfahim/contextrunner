@@ -1,7 +1,7 @@
 // bin/headless.ts — scripted browser run: load the page, inject cues, assert doors.
 import { chromium } from 'playwright';
 import { normalizeCuesFromRaw } from '../core/cue.js';
-import { parseDoors, evaluateDoors } from '../core/doors.js';
+import { parseDoors, evaluateDoors, type DoorResult } from '../core/doors.js';
 import { buildReport, reportToJson, reportToJUnit } from '../core/report.js';
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 
@@ -31,20 +31,49 @@ export async function runHeadless(args: HeadlessArgs): Promise<number> {
   const port = typeof address === 'object' && address ? address.port : args.port;
   const url = `http://localhost:${port}/?${new URLSearchParams(context).toString()}`;
 
+  const injected: Record<string, string> = {};
   let browser;
   try {
     browser = await chromium.launch();
     const page = await browser.newPage();
     await page.goto(url);
-    // Wait for the door grid to render.
     await page.waitForSelector('#door-grid .door', { timeout: 15000 });
-    // Inject cues from the CLI/URL into the page via URL params is already handled
-    // by the page; here we just verify the rendered summary matches the core evaluation.
-    const results = evaluateDoors(context, doors);
+
+    // Inject missing cues through the page UI, one door at a time.
+    for (const door of doors) {
+      const doorEl = page.locator(`#door-grid .door:has(h3:text-is("${door.id}"))`);
+      const status = (await doorEl.locator('.status').textContent())?.trim();
+      if (status === 'open') continue;
+      if (status === 'failed') continue; // mismatch — leave as failed
+      // locked: fill the missing cue input with the expected value and inject
+      const missingKey = door.required ? Object.keys(door.required).find((k) => !(k in context) && !(k in injected)) : undefined;
+      if (!missingKey) continue;
+      const expected = door.required[missingKey];
+      const input = doorEl.locator('.inject input');
+      if (await input.count() === 0) continue;
+      await input.fill(expected);
+      await doorEl.locator('.inject button').click();
+      injected[missingKey] = expected;
+      await page.waitForTimeout(150);
+    }
+
+    // Re-evaluate with injected cues applied.
+    const finalContext = { ...context, ...injected };
+    const results = evaluateDoors(finalContext, doors);
     const report = buildReport(results);
+
+    // Verify the page's rendered summary matches the final evaluation.
     const summaryText = await page.textContent('#summary');
     const expected = `${report.summary.open}/${report.summary.total} open`;
     const pageOk = summaryText?.includes(expected) ?? false;
+
+    // Assert each door's rendered status matches the evaluation.
+    const mismatches: string[] = [];
+    for (const r of results) {
+      const doorEl = page.locator(`#door-grid .door:has(h3:text-is("${r.id}"))`);
+      const rendered = (await doorEl.locator('.status').textContent().catch(() => null))?.trim();
+      if (rendered !== r.status) mismatches.push(`${r.id}: rendered "${rendered}", expected "${r.status}"`);
+    }
 
     if (args.json) console.log(reportToJson(report));
     else {
@@ -59,8 +88,10 @@ export async function runHeadless(args: HeadlessArgs): Promise<number> {
       writeFileSync(args.junit, reportToJUnit(results));
       console.log(`JUnit report written to ${args.junit}`);
     }
-    if (!pageOk) {
-      console.error('headless: page summary did not match core evaluation');
+    if (!pageOk) { console.error('headless: page summary did not match final evaluation'); return 2; }
+    if (mismatches.length > 0) {
+      console.error('headless: rendered door status mismatch:');
+      for (const m of mismatches) console.error(`  ${m}`);
       return 2;
     }
     return report.summary.failed > 0 ? 1 : 0;
