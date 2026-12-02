@@ -35,5 +35,5 @@ Core logic lives in a framework-free `core/` package (cue parsing, door evaluati
 - [x] 5. Build the browser runner UI (index.html + src/main.ts): render the door map, show locked doors with missing-cue hints, inject cues on click
 - [x] 6. Add CLI (bin/context-runner.ts): serve the page, run doors, print door-by-door report; `--watch` and `--headless` modes
 - [x] 7. Wire headless mode: Playwright script loads the page, injects cues, asserts each door opens; emit JSON report
-- [ ] 8. Add CI-friendly exit codes and JUnit output; verify `npm test` and `context-runner --headless` pass
+- [x] 8. Add CI-friendly exit codes and JUnit output; verify `npm test` and `context-runner --headless` pass
 - [ ] 9. Write README: how to run locally, how to run headless, how to write a context.json, and how to wrap core/ as a plugin
