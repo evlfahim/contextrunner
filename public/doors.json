@@ -1,0 +1,6 @@
+[
+  { "id": "welcome", "required": { "theme": "light" }, "hint": "A welcoming door", "render": "Welcome, traveler!" },
+  { "id": "admin-panel", "required": { "user": "admin" }, "hint": "Requires an admin", "render": "Admin panel unlocked." },
+  { "id": "dark-mode", "required": { "theme": "dark" }, "hint": "Needs dark theme", "render": "Dark mode engaged." },
+  { "id": "staging", "required": { "env": "staging" }, "hint": "Staging gate", "render": "You are in staging." }
+]

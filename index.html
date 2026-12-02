@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ContextRunner</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>ContextRunner</h1>
+      <p class="tagline">Context cues reveal doors.</p>
+    </header>
+    <main>
+      <section id="context-panel" aria-label="Current context">
+        <h2>Context</h2>
+        <ul id="cue-list"></ul>
+        <button id="reset-btn" type="button">Reset injected cues</button>
+      </section>
+      <section id="map-panel" aria-label="Door map">
+        <h2>Door map</h2>
+        <div id="door-grid"></div>
+        <div id="summary"></div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
